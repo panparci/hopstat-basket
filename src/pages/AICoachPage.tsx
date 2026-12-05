@@ -55,9 +55,10 @@ const AICoachPage: React.FC = () => {
       setInsightHistory(filteredHistory);
       
       setInsights(prev => {
-        if (!prev[activeAgent] && filteredHistory.length > 0) {
-          setActiveInsightIds(prevIds => ({ ...prevIds, [activeAgent]: filteredHistory[0].id }));
-          return { ...prev, [activeAgent]: filteredHistory[0].insightData };
+        const latest = filteredHistory.find((h) => h?.insightData);
+        if (!prev[activeAgent] && latest) {
+          setActiveInsightIds(prevIds => ({ ...prevIds, [activeAgent]: latest.id }));
+          return { ...prev, [activeAgent]: latest.insightData };
         }
         return prev;
       });
@@ -172,11 +173,11 @@ const AICoachPage: React.FC = () => {
         const allMatches = await statsService.getMatches();
         // Filter out aborted matches
         const validMatches = allMatches.filter(isCountableMatch);
-        const teamMatches = validMatches.filter(m => m.teamId === selectedTeam.id);
+        const teamMatches = validMatches.filter(m => m.teamId === selectedTeam.id || m.opponentTeamId === selectedTeam.id);
         const allEvents = await statsService.getAllEvents();
         const allMatchRosters = await statsService.getAllMatchRosters();
         const db = await initDB();
-        const stints = await db.getAll('match_stints');
+        const stints = (await db.getAll('match_stints')) || [];
         
         const tStats = createEmptyStats();
         const playedTeamMatches = teamMatches.filter(match => {
@@ -186,7 +187,20 @@ const AICoachPage: React.FC = () => {
         });
         tStats.gamesPlayed = playedTeamMatches.length;
 
-        const teamMembersStats: { player: Player, stats: PlayerStats }[] = selectedTeam.roster.map(player => {
+        // Prod teams often omit embedded roster — rebuild from match_rosters.
+        const embedded = Array.isArray(selectedTeam.roster) ? selectedTeam.roster : [];
+        const fromMatches = new Map<string, Player>();
+        for (const r of allMatchRosters) {
+          if (r.teamId !== selectedTeam.id || !r.profileId) continue;
+          if (!fromMatches.has(r.profileId)) {
+            fromMatches.set(r.profileId, { id: r.profileId, name: r.name || r.profileId, jersey: r.jerseyNumber } as Player);
+          }
+        }
+        const rosterPlayers: Player[] = embedded.length
+          ? embedded
+          : Array.from(fromMatches.values());
+
+        const teamMembersStats: { player: Player, stats: PlayerStats }[] = rosterPlayers.map(player => {
           const pStats = createEmptyStats();
           let gamesPlayed = 0;
           
@@ -271,12 +285,14 @@ const AICoachPage: React.FC = () => {
           }
         });
         
-        const previousInsights = Array.from(latestInsightsByRole.values()).map(i => ({
-          role: i.role,
-          title: i.insightData.title,
-          content: i.insightData.content,
-          actionableAdvice: i.insightData.actionableAdvice
-        }));
+        const previousInsights = Array.from(latestInsightsByRole.values())
+          .filter((i) => i?.insightData)
+          .map((i) => ({
+            role: i.role,
+            title: i.insightData?.title ?? '',
+            content: i.insightData?.content ?? '',
+            actionableAdvice: Array.isArray(i.insightData?.actionableAdvice) ? i.insightData.actionableAdvice : [],
+          }));
         
         contextData.previousInsights = previousInsights;
       }
@@ -538,14 +554,14 @@ const AICoachPage: React.FC = () => {
                   <div className="mt-8 pt-6 border-t border-zinc-100 dark:border-zinc-800">
                     <h4 className="text-sm font-bold text-[#1A1A1A] dark:text-white mb-4">Riwayat Analisa</h4>
                     <div className="space-y-4">
-                      {insightHistory.filter(h => h.id !== activeInsightIds[activeAgent]).map(historyItem => (
+                      {insightHistory.filter(h => h.id !== activeInsightIds[activeAgent] && h?.insightData).map(historyItem => (
                         <div key={historyItem.id} className="bg-white dark:bg-zinc-900 p-4 rounded-xl border border-zinc-100 dark:border-zinc-800">
                           <div className="text-xs text-zinc-500 mb-2">
                             {new Date(historyItem.createdAt).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })}
                           </div>
-                          <h5 className="font-bold text-sm text-[#1A1A1A] dark:text-white mb-2">{historyItem.insightData.title}</h5>
+                          <h5 className="font-bold text-sm text-[#1A1A1A] dark:text-white mb-2">{historyItem.insightData?.title}</h5>
                           <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-3">
-                            {historyItem.insightData.content}
+                            {historyItem.insightData?.content}
                           </div>
                           <button 
                             onClick={() => {
