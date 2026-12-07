@@ -93,7 +93,7 @@ export const PlayersPage: React.FC = () => {
 
     // Add players from teams
     t.forEach(team => {
-      team.roster.forEach(player => {
+      (team.roster || []).forEach(player => {
         idToNameMap[player.id] = player.name;
         let type: 'anak' | 'rekan' | 'lawan' | 'lainnya' = 'lainnya';
         if (childNames.has(player.name.toLowerCase())) {
@@ -167,9 +167,11 @@ export const PlayersPage: React.FC = () => {
       } else {
         const team = await statsService.getTeam(editingPlayer.teamId);
         if (team) {
-          const index = team.roster.findIndex(p => p.id === player.id);
+          const roster = team.roster || [];
+          const index = roster.findIndex(p => p.id === player.id);
           if (index !== -1) {
-            team.roster[index] = player;
+            roster[index] = player;
+            team.roster = roster;
             await statsService.updateTeam(team);
           }
         }
@@ -196,7 +198,7 @@ export const PlayersPage: React.FC = () => {
       } else {
         const team = await statsService.getTeam(teamId);
         if (team) {
-          team.roster = team.roster.filter(p => p.id !== id);
+          team.roster = (team.roster || []).filter(p => p.id !== id);
           await statsService.updateTeam(team);
         }
       }

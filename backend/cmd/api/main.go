@@ -44,7 +44,16 @@ func main() {
 			log.Printf("bunny stream disabled: %v", err)
 			stream = nil
 		} else {
-			log.Printf("Bunny Stream ready (library %s → %s)", cfg.BunnyLibraryID, cfg.BunnyCDNHost)
+			pctx, pcancel := context.WithTimeout(context.Background(), 15*time.Second)
+			perr := stream.Probe(pctx)
+			pcancel()
+			if perr != nil {
+				// Library deleted / wrong ID → fail closed so UI gets "belum ready", not mid-upload 404.
+				log.Printf("bunny stream probe FAILED (uploads disabled): %v", perr)
+				stream = nil
+			} else {
+				log.Printf("Bunny Stream ready (library %s → %s)", cfg.BunnyLibraryID, cfg.BunnyCDNHost)
+			}
 		}
 	} else {
 		log.Printf("Bunny Stream not configured — video uploads will fail until BUNNY_STREAM_* is set")

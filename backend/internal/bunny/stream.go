@@ -55,6 +55,29 @@ func (c *Client) Ready() bool {
 
 func (c *Client) api(path string) string { return strings.TrimRight(c.BaseURL, "/") + path }
 
+// Probe hits GET /library/{id}. Call once at boot — if library was deleted/wrong ID,
+// uploads would otherwise only fail mid-request with a cryptic Bunny 404.
+func (c *Client) Probe(ctx context.Context) error {
+	if !c.Ready() {
+		return fmt.Errorf("bunny not configured")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.api(fmt.Sprintf("/library/%d", c.LibraryID)), nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("AccessKey", c.APIKey)
+	res, err := c.HTTP.Do(req)
+	if err != nil {
+		return err
+	}
+	defer res.Body.Close()
+	raw, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if res.StatusCode >= 300 {
+		return fmt.Errorf("bunny library %d: HTTP %d %s", c.LibraryID, res.StatusCode, truncate(raw))
+	}
+	return nil
+}
+
 // Upload creates a Stream video then PUTs the file bytes.
 func (c *Client) Upload(ctx context.Context, title string, r io.Reader) (*Result, error) {
 	guid, err := c.create(ctx, title)

@@ -515,16 +515,18 @@ export const HomePage: React.FC = () => {
                       </div>
                     )}
 
-                    <button
-                      onClick={() => {
-                        setShowProfileMenu(false);
-                        navigate(featuredProfile ? `/stats?profileId=${featuredProfile.id}` : '/profiles');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all text-left cursor-pointer"
-                    >
-                      <User size={14} className="text-zinc-400" />
-                      Akun / Profil Saya
-                    </button>
+                    {(featuredProfile || can('manage_profiles')) && (
+                      <button
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate(featuredProfile ? `/stats?profileId=${featuredProfile.id}` : '/profiles');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all text-left cursor-pointer"
+                      >
+                        <User size={14} className="text-zinc-400" />
+                        Akun / Profil Saya
+                      </button>
+                    )}
 
                     <button
                       onClick={() => {
@@ -537,16 +539,18 @@ export const HomePage: React.FC = () => {
                       Klaim Saya
                     </button>
 
-                    <button
-                      onClick={() => {
-                        setShowProfileMenu(false);
-                        navigate('/profiles');
-                      }}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all text-left cursor-pointer"
-                    >
-                      <Users size={14} className="text-zinc-400" />
-                      Daftar Profil Atlet
-                    </button>
+                    {can('manage_profiles') && (
+                      <button
+                        onClick={() => {
+                          setShowProfileMenu(false);
+                          navigate('/profiles');
+                        }}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-bold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-xl transition-all text-left cursor-pointer"
+                      >
+                        <Users size={14} className="text-zinc-400" />
+                        Daftar Profil Atlet
+                      </button>
+                    )}
 
                     <div className="border-t border-zinc-100 dark:border-zinc-800/85 my-1.5" />
 

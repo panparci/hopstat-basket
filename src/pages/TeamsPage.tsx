@@ -60,7 +60,8 @@ export const TeamsPage: React.FC = () => {
       isChildProfile: true
     }));
 
-    return [...team.roster, ...childrenInTeam];
+    // roster can be null from older/partial team docs — same class as AICoach null roster crash
+    return [...(team.roster || []), ...childrenInTeam];
   };
 
   const isTeamOwned = (team: Team) => {
@@ -87,7 +88,7 @@ export const TeamsPage: React.FC = () => {
 
     if (isAssociatedWithProfile) return true;
 
-    const isAssociatedWithRoster = team.roster.some(player => 
+    const isAssociatedWithRoster = (team.roster || []).some(player => 
       userManagedProfileIds.includes(player.id) ||
       profiles.some(p => canManage(p, user.id) && p.name.toLowerCase() === player.name.toLowerCase())
     );

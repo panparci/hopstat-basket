@@ -41,7 +41,7 @@ export const DEFAULT_FUNDAMENTAL_DRILLS: FundamentalDrill[] = [
     recommendedReps: '60 Detik Non-Stop',
     targetMuscles: ['Forearms', 'Core', 'Glutes', 'Hamstrings'],
     equipment: ['5 Cone', 'Basketball'],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a29?w=600&auto=format&fit=crop&q=80'
+    thumbnailUrl: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&auto=format&fit=crop&q=80'
   },
   {
     id: 'drill-spot-up-3s-03',
@@ -146,7 +146,7 @@ export const DEFAULT_FUNDAMENTAL_DRILLS: FundamentalDrill[] = [
     recommendedReps: '8 Makes Kanan & Kiri',
     targetMuscles: ['Lats', 'Deltoids', 'Glutes', 'Triceps'],
     equipment: ['Half Court', 'Basketball'],
-    thumbnailUrl: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a29?w=600&auto=format&fit=crop&q=80'
+    thumbnailUrl: 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?w=600&auto=format&fit=crop&q=80'
   },
   {
     id: 'drill-pocket-pass-08',

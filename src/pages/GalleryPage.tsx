@@ -244,7 +244,7 @@ export const GalleryPage: React.FC = () => {
 
           const awayTeam = allTeams.find(t => t.id === m.opponentTeamId);
           const awayName = awayTeam?.name || m.theirTeamName || 'Lawan';
-          const awayLogo = awayTeam?.logoUrl || 'https://images.unsplash.com/photo-1519766304817-4f37bda74a27?w=100&auto=format&fit=crop&q=60';
+          const awayLogo = awayTeam?.logoUrl || 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=100&auto=format&fit=crop&q=60';
 
           parsedRealMatches.push({
             id: m.id,
@@ -508,7 +508,7 @@ export const GalleryPage: React.FC = () => {
 
             const awayTeam = allTeams.find(t => t.id === m.opponentTeamId);
             const awayName = awayTeam?.name || m.theirTeamName || 'Lawan';
-            const awayLogo = awayTeam?.logoUrl || 'https://images.unsplash.com/photo-1519766304817-4f37bda74a27?w=100&auto=format&fit=crop&q=60';
+            const awayLogo = awayTeam?.logoUrl || 'https://images.unsplash.com/photo-1546519638-68e109498ffc?w=100&auto=format&fit=crop&q=60';
 
             parsedRealMatches.push({
               id: m.id,

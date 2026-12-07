@@ -150,7 +150,7 @@ export const ALL_PERMISSIONS: Permission[] = Object.keys(PERMISSION_CATALOG) as 
 export const DEFAULT_ROLE_PERMISSIONS: Record<UserRole, Permission[]> = {
   admin: [...ALL_PERMISSIONS],
   statistician: ['view_home', 'view_matches', 'track_match', 'do_stat_tasks', 'view_own_stats'],
-  customer: ['view_home', 'view_matches', 'view_own_stats', 'view_published_story', 'request_stats', 'manage_teams', 'manage_profiles'],
+  customer: ['view_home', 'view_matches', 'view_own_stats', 'view_published_story', 'request_stats', 'manage_teams', 'manage_profiles', 'do_coach_analysis'],
   scout: ['view_home', 'view_gallery', 'view_published_story'],
   coach: ['view_home', 'view_matches', 'view_own_stats', 'view_published_story', 'do_coach_analysis'],
 };

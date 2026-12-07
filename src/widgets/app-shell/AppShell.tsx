@@ -347,14 +347,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                         </div>
                       </div>
                       <div className="space-y-1">
-                        <Link
-                          to="/profiles"
-                          onClick={() => setIsAvatarOpen(false)}
-                          className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-bold text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
-                        >
-                          <UserCircle size={14} className="text-[#2B889B]" />
-                          Profil Akun
-                        </Link>
+                        {can('manage_profiles') && (
+                          <Link
+                            to="/profiles"
+                            onClick={() => setIsAvatarOpen(false)}
+                            className="flex items-center gap-2.5 p-2 rounded-xl text-xs font-bold text-zinc-600 hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-white hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors"
+                          >
+                            <UserCircle size={14} className="text-[#2B889B]" />
+                            Atlet Saya
+                          </Link>
+                        )}
                         {can('manage_users') && (
                           <>
                             <Link

@@ -8,11 +8,16 @@ import (
 // Public CDN hostname so the app can rewrite Bunny embed URLs → HLS (clean native player).
 func (s *Server) mediaConfig(w http.ResponseWriter, r *http.Request) {
 	host, lib := "", int64(0)
-	if s.bunny != nil && s.bunny.Ready() {
+	ok := s.bunny != nil && s.bunny.Ready()
+	if ok {
 		host = s.bunny.CDNHost
 		lib = s.bunny.LibraryID
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"bunnyCdnHost": host, "bunnyLibraryId": lib})
+	writeJSON(w, http.StatusOK, map[string]any{
+		"bunnyOk":        ok,
+		"bunnyCdnHost":   host,
+		"bunnyLibraryId": lib,
+	})
 }
 
 // Coach/admin catalog demo upload (no drill_submissions row). Returns HLS play URL for clean playback.

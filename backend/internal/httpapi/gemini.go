@@ -159,9 +159,10 @@ func (s *Server) generateSumoPod(w http.ResponseWriter, r *http.Request, key, re
 	}
 	msgs = append(msgs, map[string]string{"role": "user", "content": userText})
 	payload := map[string]any{
-		"model":       model,
-		"messages":    msgs,
-		"max_tokens":  1200,
+		"model":      model,
+		"messages":   msgs,
+		"max_tokens": 1200,
+		"stream":     false, // 9router defaults to NDJSON stream; we need one JSON body
 	}
 	if temperature != nil {
 		payload["temperature"] = *temperature

@@ -190,7 +190,9 @@ export const ProfilesPage: React.FC = () => {
         verified: true,
         verifiedAt: Date.now()
       }] : []),
-      claimStatus: editingProfile?.claimStatus || (athleteId ? 'unclaimed' : 'verified')
+      // SelectOrCreate always sets athleteId — old `athleteId ? unclaimed` hid brand-new
+      // guardian profiles from "Atlet Saya" (loadData filters claimStatus !== unclaimed).
+      claimStatus: editingProfile?.claimStatus || 'verified',
     };
 
     if (editingProfile) {
@@ -722,7 +724,7 @@ export const ProfilesPage: React.FC = () => {
                     {[
                       { name: 'Red Player', url: 'https://images.unsplash.com/photo-1544642899-f0d6e5f6ed6f?auto=format&fit=crop&q=80&w=200' },
                       { name: 'Blue Player', url: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&q=80&w=200' },
-                      { name: 'Dribbling', url: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a27?auto=format&fit=crop&q=80&w=200' },
+                      { name: 'Dribbling', url: 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&q=80&w=200' },
                       { name: 'Female Player', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200' }
                     ].map((preset, idx) => (
                       <button

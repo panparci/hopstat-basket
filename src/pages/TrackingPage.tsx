@@ -1181,7 +1181,7 @@ export const TrackingPage: React.FC = () => {
         });
 
         // Add other team members
-        ourTeam.roster.forEach(p => {
+        (ourTeam.roster || []).forEach(p => {
           if (!rosterEntries.some(r => r.profileId === p.id)) {
             const existing = matchRosters.find(r => r.profileId === p.id && r.teamId === match.teamId);
             rosterEntries.push({
