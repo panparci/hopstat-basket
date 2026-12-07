@@ -119,4 +119,12 @@ var extraSQL = []string{
 	`CREATE INDEX IF NOT EXISTS training_sessions_by_coach ON training_sessions ((doc->>'coachId'))`,
 	`CREATE INDEX IF NOT EXISTS session_registrations_by_session ON session_registrations ((doc->>'sessionId'))`,
 	`CREATE INDEX IF NOT EXISTS session_registrations_by_account ON session_registrations ((doc->>'accountId'))`,
+	// Keyword search (GET /api/search): lower(name)-style btree helps prefix; LIKE '%x%' still seq-scan on big tables — trigram later if needed.
+	`CREATE INDEX IF NOT EXISTS matches_search_name ON matches ((lower(coalesce(doc->>'name',''))))`,
+	`CREATE INDEX IF NOT EXISTS matches_search_home ON matches ((lower(coalesce(doc->>'ourTeamName',''))))`,
+	`CREATE INDEX IF NOT EXISTS matches_search_away ON matches ((lower(coalesce(doc->>'theirTeamName',''))))`,
+	`CREATE INDEX IF NOT EXISTS matches_search_venue ON matches ((lower(coalesce(doc->>'venue',''))))`,
+	`CREATE INDEX IF NOT EXISTS teams_search_name ON teams ((lower(coalesce(doc->>'name',''))))`,
+	`CREATE INDEX IF NOT EXISTS profiles_search_name ON profiles ((lower(coalesce(doc->>'name',''))))`,
+	`CREATE INDEX IF NOT EXISTS profiles_search_display ON profiles ((lower(coalesce(doc->>'displayName',''))))`,
 }

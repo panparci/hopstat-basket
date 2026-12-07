@@ -60,6 +60,7 @@ func New(pool *pgxpool.Pool, geminiKey, sessionSecret string, mediaStore *media.
 	mux.HandleFunc("POST /api/payments/midtrans/notification", s.midtransNotification)
 	mux.HandleFunc("GET /api/media/{file}", s.serveMedia)
 	mux.HandleFunc("GET /api/media-config", s.requireAuth(s.mediaConfig))
+	mux.HandleFunc("GET /api/search", s.requireAuth(s.search))
 	mux.HandleFunc("POST /api/media/upload", s.requireAuth(s.uploadCatalogMedia))
 	mux.HandleFunc("GET /api/stores/{store}", s.publicReadOrAuth(s.list))
 	mux.HandleFunc("GET /api/stores/{store}/{id}", s.publicReadOrAuth(s.get))

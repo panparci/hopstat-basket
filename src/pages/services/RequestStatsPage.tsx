@@ -37,6 +37,8 @@ export const RequestStatsPage: React.FC = () => {
     onConfirm: () => void;
     onCancel: () => void;
   } | null>(null);
+  const [payReq, setPayReq] = useState<StatServiceRequest | null>(null);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -125,7 +127,7 @@ export const RequestStatsPage: React.FC = () => {
     }
 
     // Now both canonical teams are resolved or created! Create request
-    await requestService.createRequest({
+    const created = await requestService.createRequest({
       customerId: user.id,
       youtubeUrl,
       homeTeamName: homeOrgName,
@@ -144,13 +146,24 @@ export const RequestStatsPage: React.FC = () => {
     setSelectedDivisionCode('');
     setShowModal(false);
     setRecordingType(null);
-    loadData();
+    await loadData();
+    setPayReq(created);
   };
 
-  const handlePay = async (id: string) => {
-    await requestService.processPayment(id);
-    loadData();
+  const handlePay = async (req: StatServiceRequest) => {
+    if (paying) return;
+    setPaying(true);
+    try {
+      await requestService.processPayment(req.id);
+      setPayReq(null);
+      await loadData();
+    } finally {
+      setPaying(false);
+    }
   };
+
+  const canPay = (req: StatServiceRequest) =>
+    req.status === 'pending' || req.status === 'awaiting_payment';
 
   const getStatusColor = (status: StatServiceRequest['status']) => {
     switch (status) {
@@ -207,14 +220,14 @@ export const RequestStatsPage: React.FC = () => {
                     {req.status.replace('_', ' ')}
                   </div>
                   
-                  {req.status === 'pending' && (
-                    <Button 
-                      size="sm" 
-                      onClick={() => handlePay(req.id)}
-                      className="bg-emerald-500 hover:bg-emerald-600 text-white rounded-full px-4 text-xs"
+                  {canPay(req) && !req.paymentId && (
+                    <Button
+                      size="sm"
+                      onClick={() => setPayReq(req)}
+                      className="bg-[#FF5722] hover:bg-[#E64A19] text-white rounded-full px-4 text-xs font-black shadow-md shadow-orange-500/25"
                     >
                       <CreditCard size={14} className="mr-1.5" />
-                      Pay 50k
+                      Bayar Rp 50.000
                     </Button>
                   )}
 
@@ -337,6 +350,71 @@ export const RequestStatsPage: React.FC = () => {
           </div>
         </BaseModal>
       )}
+
+      <AnimatePresence>
+        {payReq && (
+          <div
+            className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-sm p-0 sm:p-4"
+            onClick={() => !paying && setPayReq(null)}
+          >
+            <motion.div
+              initial={{ y: 40, opacity: 0 }}
+              animate={{ y: 0, opacity: 1 }}
+              exit={{ y: 40, opacity: 0 }}
+              className="w-full max-w-md bg-white dark:bg-zinc-950 rounded-t-[2rem] sm:rounded-[2rem] overflow-hidden shadow-2xl border border-zinc-200 dark:border-zinc-800"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="bg-[#00204A] px-6 pt-6 pb-7 text-center">
+                <p className="text-[10px] font-black tracking-[0.2em] text-[#FF5722] uppercase">Checkout Statistik</p>
+                <p className="text-4xl font-black text-white mt-2 tracking-tight">Rp 50.000</p>
+                <p className="text-white font-bold mt-3 uppercase tracking-wide text-sm">
+                  {payReq.homeTeamName} <span className="text-white/50">vs</span> {payReq.awayTeamName}
+                </p>
+                {payReq.divisionCode && (
+                  <p className="text-white/50 text-xs font-bold mt-1">{payReq.divisionCode}</p>
+                )}
+              </div>
+              <div className="px-6 py-5 space-y-3">
+                {[
+                  ['Box score lengkap per pemain', CheckCircle],
+                  ['Sinkron detik video YouTube', Play],
+                  ['Laporan siap dipakai coach/wali', Clock],
+                ].map(([label, Icon]) => (
+                  <div key={label as string} className="flex items-center gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-orange-500/10 text-[#FF5722] flex items-center justify-center shrink-0">
+                      <Icon size={16} />
+                    </div>
+                    <span className="text-sm font-bold text-zinc-800 dark:text-zinc-100">{label as string}</span>
+                  </div>
+                ))}
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 pt-1">
+                  Midtrans Snap jika aktif. Kalau belum, pembayaran dicatat pending — admin konfirmasi transfer.
+                </p>
+                <div className="flex gap-3 pt-2">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    disabled={paying}
+                    onClick={() => setPayReq(null)}
+                    className="flex-1 rounded-2xl h-12 font-bold text-zinc-600"
+                  >
+                    Nanti
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={paying}
+                    onClick={() => handlePay(payReq)}
+                    className="flex-[1.4] rounded-2xl h-12 bg-[#FF5722] hover:bg-[#E64A19] text-white font-black shadow-lg shadow-orange-500/30"
+                  >
+                    <CreditCard size={16} className="mr-2" />
+                    {paying ? 'Memproses…' : 'Bayar sekarang'}
+                  </Button>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </Layout>
   );
 };

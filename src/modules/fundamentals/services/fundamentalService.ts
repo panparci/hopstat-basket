@@ -205,37 +205,18 @@ class FundamentalService {
   ): Promise<WorkoutScheduleDay[]> {
     const drills = await this.getDrills();
 
-    // System instruction for Gemini AI Basketball Coach
-    const systemInstruction = `Anda adalah AI Basketball Head Coach & Performance Director kelas dunia (Freeletics Basketball Coach). Tugas Anda adalah menyusun program latihan fundamental mingguan yang terstruktur secara ilmiah untuk atlet basket berdasarkan posisi, tingkat kemampuan, dan fasilitas.`;
+    // Slim catalog → faster AI; exact ids only (invented ids left empty Program).
+    const systemInstruction = `Anda adalah AI Basketball Head Coach. Susun program fundamental mingguan. Pakai HANYA drillId dari daftar. Jawaban JSON array murni, tanpa markdown.`;
+    const catalog = drills.map((d) => ({ id: d.id, name: d.name, category: d.category }));
+    const sample = catalog[0]?.id ?? 'drill-id';
+    const prompt = `Library (${catalog.length} drill):
+${JSON.stringify(catalog)}
 
-    const prompt = `
-Daftar gerakan fundamental yang tersedia di library:
-${JSON.stringify(drills.map(d => ({ id: d.id, name: d.name, category: d.category, difficulty: d.difficulty, equipment: d.equipment })))}
+Atlet: posisi=${position} level=${skillLevel} fasilitas=${facilityAccess} target=${weeklyGoalDays} hari/minggu.
 
-Parameter Atlet:
-- Posisi Bermain: ${position}
-- Tingkat Kemampuan: ${skillLevel}
-- Akses Fasilitas: ${facilityAccess}
-- Target Hari Latihan per Minggu: ${weeklyGoalDays} hari
-
-Instruksi Tambahan:
-Susun jadwal latihan untuk 7 hari (Hari 1 hingga Hari 7, di mana ${weeklyGoalDays} hari adalah hari latihan aktif, sisanya hari istirahat/rest day).
-Setiap hari latihan aktif harus memiliki 3-5 drill dari library yang relevan dengan posisi & fasilitas.
-
-Format Output WAJIB berupa JSON Array valid murni tanpa text markdown pengantar, seperti format ini:
-[
-  {
-    "dayIndex": 1,
-    "dayTitle": "Hari 1: Ball Handling & Pocket Control",
-    "focusArea": "Ball Handling",
-    "estimatedMinutes": 45,
-    "isRestDay": false,
-    "drills": [
-      { "drillId": "drill-cone-dribble-02", "sets": 4, "reps": "60 Detik", "notes": "Fokus pada kestabilan pinggul" }
-    ]
-  }
-]
-`;
+7 hari (dayIndex 1..7). ${weeklyGoalDays} hari aktif (3-5 drill/hari), sisanya isRestDay true + drills [].
+Tiap item: {"drillId":"${sample}","sets":4,"reps":"60 Detik","notes":"cue Bug/Issue/Eksekusi"}.
+notes singkat: bug bentuk, issue fokus, eksekusi cara.`;
 
     try {
       const aiResponseText = await callGeminiRaw(systemInstruction, prompt);
